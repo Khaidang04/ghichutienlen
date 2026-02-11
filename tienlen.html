@@ -1,0 +1,2288 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiến Lên - Tính Tiền</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          sans-serif;
+        background: #0f172a;
+        color: #e2e8f0;
+        min-height: 100vh;
+        padding: 16px;
+        overflow-x: hidden;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 520px;
+        margin: 0 auto;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        padding: 14px 18px;
+        border-radius: 18px;
+
+        /* pro glass gradient */
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.85),
+          rgba(139, 92, 246, 0.85)
+        );
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow:
+          0 10px 30px rgba(0, 0, 0, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+
+      .header h1 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #f8fafc;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      }
+
+      .header .settings-btn {
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #fff;
+
+        padding: 8px 16px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+
+        transition: 0.25s;
+      }
+
+      .header .settings-btn:hover {
+        background: rgba(255, 255, 255, 0.28);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
+
+      .section {
+        background: rgba(30, 41, 59, 0.55);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+      }
+
+      .section-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        animation: fadeIn 0.2s;
+      }
+
+      .modal.show {
+        display: flex;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .modal-content {
+        background: #1e293b;
+        border-radius: 16px;
+        padding: 24px;
+        max-width: 480px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        border: 1px solid #334155;
+        animation: slideUp 0.3s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #334155;
+      }
+
+      .modal-header h2 {
+        font-size: 1.25rem;
+        color: #e2e8f0;
+      }
+
+      .close-btn {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        transition: background 0.2s;
+      }
+
+      .close-btn:hover {
+        background: #334155;
+      }
+
+      .input-group {
+        margin-bottom: 16px;
+      }
+
+      .input-group label {
+        display: block;
+        font-size: 0.875rem;
+        color: #94a3b8;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
+
+      .input-wrapper {
+        position: relative;
+      }
+
+      .input-group input {
+        width: 100%;
+        background: #334155;
+        border: 1px solid #475569;
+        color: #e2e8f0;
+        padding: 10px 36px 10px 12px;
+        border-radius: 6px;
+        font-size: 0.875rem;
+      }
+
+      .input-group input:focus {
+        outline: none;
+        border-color: #6366f1;
+      }
+
+      .input-group input::placeholder {
+        color: #64748b;
+        opacity: 0.6;
+      }
+
+      .input-group input:not(:placeholder-shown) {
+        color: #e2e8f0;
+      }
+
+      .clear-btn {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #475569;
+        border: none;
+        color: #94a3b8;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+      }
+
+      .clear-btn:hover {
+        background: #64748b;
+        color: #e2e8f0;
+      }
+
+      .input-wrapper:hover .clear-btn,
+      .input-group input:focus ~ .clear-btn {
+        display: flex;
+      }
+
+      .input-wrapper input:not(:placeholder-shown) ~ .clear-btn {
+        display: flex;
+      }
+
+      .input-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .players {
+        display: grid;
+        gap: 8px;
+      }
+
+      .player {
+        background: rgba(51, 65, 85, 0.55);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 14px;
+        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: 44px 1fr 90px 90px;
+        align-items: center;
+        column-gap: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        transition:
+          transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+          background 0.25s,
+          box-shadow 0.25s;
+        will-change: transform;
+      }
+
+      .player:hover {
+        background: rgba(71, 85, 105, 0.55);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.6);
+      }
+
+      .player.leader {
+        border: 1px solid rgba(251, 191, 36, 0.7);
+        background: linear-gradient(
+          90deg,
+          rgba(251, 191, 36, 0.25),
+          rgba(51, 65, 85, 0.6)
+        );
+        box-shadow:
+          0 0 0 1px rgba(251, 191, 36, 0.6),
+          0 0 35px rgba(251, 191, 36, 0.35),
+          0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .player.loser {
+        opacity: 0.6;
+        filter: grayscale(0.3);
+      }
+
+      /* Vương miện top 1 */
+      .player.leader .player-rank {
+        position: relative;
+      }
+
+      .player.leader .player-rank::after {
+        content: "👑";
+        position: absolute;
+        top: -14px;
+        right: -6px;
+        font-size: 14px;
+      }
+
+      /* Hover xịn hơn */
+      .player {
+        transition: all 0.25s ease;
+      }
+      .player:hover {
+        transform: translateY(-3px) scale(1.01);
+      }
+
+      .player-rank {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.875rem;
+        flex-shrink: 0;
+      }
+
+      .rank-1 {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        color: #000;
+      }
+      .rank-2 {
+        background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+        color: #000;
+      }
+      .rank-3 {
+        background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+        color: #fff;
+      }
+      .rank-4 {
+        background: linear-gradient(135deg, #475569 0%, #334155 100%);
+        color: #fff;
+      }
+
+      .player-name {
+        flex: 1;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      /* win streak badge */
+      .streak-badge {
+        margin-left: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        background: linear-gradient(135deg, #f59e0b, #ef4444);
+        color: #fff;
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+      }
+
+      .player-money {
+        display: contents;
+      }
+
+      /* Ô Tổng (box chính) */
+      .money-sum {
+        font-weight: 900;
+        font-size: 1rem;
+        text-align: right;
+        letter-spacing: 0.3px;
+      }
+
+      /* Ô Ván (box riêng giống Tổng) */
+      .money-round {
+        justify-self: end;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-weight: 600;
+        font-size: 0.75rem;
+        white-space: nowrap;
+      }
+
+      /* win/lose nền nhẹ */
+      .money-round.win {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80;
+      }
+
+      .money-round.lose {
+        background: rgba(239, 68, 68, 0.15);
+        color: #f87171;
+      }
+
+      /* tooltip */
+      .money-round {
+        position: relative;
+      }
+      .money-round::after {
+        content: attr(data-tip);
+        position: absolute;
+        bottom: 120%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #0f172a;
+        border: 1px solid #334155;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: 0.2s;
+      }
+      .money-round:hover::after {
+        opacity: 1;
+      }
+
+      /* animate khi đổi tiền */
+      @keyframes moneyPop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.15);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .money-anim {
+        animation: moneyPop 0.35s ease;
+      }
+
+      .money-plus {
+        color: #22c55e;
+      }
+      .money-minus {
+        color: #ef4444;
+      }
+
+      /* ===== RANK UI CLEAN ===== */
+
+      .rank-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .rank-box {
+        background: #334155;
+        padding: 10px;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 0.9rem;
+      }
+
+      .rank-select {
+        margin-top: 6px;
+        padding: 6px 10px;
+        border: none;
+        border-radius: 6px;
+        background: #6366f1;
+        color: white;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+
+      .rank-name {
+        margin-top: 6px;
+        font-weight: 600;
+        color: #22c55e;
+      }
+
+      .rank-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .rank-grid .rank-pick {
+        width: 100%;
+      }
+
+      .check-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px;
+        background: #334155;
+        border-radius: 6px;
+        margin-bottom: 6px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .check-item:hover {
+        background: #3d4a5f;
+      }
+
+      .check-item input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #6366f1;
+      }
+
+      .check-item label {
+        flex: 1;
+        font-size: 0.875rem;
+        cursor: pointer;
+      }
+
+      .money-badge {
+        background: #6366f1;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+
+      .select-wrapper {
+        position: relative;
+        margin-bottom: 8px;
+      }
+
+      select {
+        width: 100%;
+        background: #334155;
+        border: 1px solid #475569;
+        color: #e2e8f0;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        cursor: pointer;
+        appearance: none;
+      }
+
+      select:focus {
+        outline: none;
+        border-color: #6366f1;
+      }
+
+      .select-wrapper::after {
+        content: "▼";
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        font-size: 0.7rem;
+        color: #94a3b8;
+      }
+
+      .sub-select {
+        margin-top: 8px;
+        padding-left: 26px;
+        display: none;
+        animation: slideDown 0.2s ease-out;
+      }
+
+      .sub-select.show {
+        display: block;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 8px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(99, 102, 241, 0.5);
+      }
+
+      .btn-secondary {
+        background: #334155;
+        color: #e2e8f0;
+      }
+
+      .btn-secondary:hover {
+        background: #475569;
+      }
+
+      .action-row {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr 1fr;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      .action-row .btn {
+        margin-bottom: 0;
+      }
+
+      .results {
+        display: none;
+      }
+
+      .results.show {
+        display: block;
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      .result-card {
+        background: #1e293b;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        border-left: 4px solid #475569;
+      }
+
+      .result-card.positive {
+        border-left-color: #22c55e;
+        background: linear-gradient(
+          90deg,
+          rgba(34, 197, 94, 0.1) 0%,
+          #1e293b 100%
+        );
+      }
+
+      .result-card.negative {
+        border-left-color: #ef4444;
+        background: linear-gradient(
+          90deg,
+          rgba(239, 68, 68, 0.1) 0%,
+          #1e293b 100%
+        );
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #334155;
+      }
+
+      .result-name {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      .result-total {
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      .result-total.positive {
+        color: #22c55e;
+      }
+
+      .result-total.negative {
+        color: #ef4444;
+      }
+
+      .result-detail {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8rem;
+        padding: 6px 0;
+        color: #94a3b8;
+      }
+
+      .result-detail span:last-child {
+        font-weight: 600;
+      }
+
+      .collapse-btn {
+        background: none;
+        border: none;
+        color: #6366f1;
+        cursor: pointer;
+        font-size: 0.75rem;
+        padding: 4px 0;
+        margin-top: 8px;
+        text-decoration: underline;
+      }
+
+      .details-list {
+        display: none;
+      }
+
+      .details-list.show {
+        display: block;
+      }
+
+      .divider {
+        height: 1px;
+        background: #334155;
+        margin: 20px 0;
+      }
+
+      /* ===== HISTORY ULTRA PROMAX ===== */
+      .history-table-head {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        opacity: 0.7;
+        margin-bottom: 8px;
+        padding: 0 6px;
+      }
+      #historyList {
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      /* chỉ hiển thị ~5 ván rồi scroll */
+      .history-table thead,
+      .history-table tbody tr {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+      }
+
+      .history-table tbody {
+        display: block;
+        max-height: 120px; /* ~3 hàng */
+        overflow-y: auto;
+      }
+
+      .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 8px 10px;
+        text-align: center;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      }
+
+      .history-table th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        opacity: 0.7;
+        background: rgba(15, 23, 42, 0.6);
+        position: sticky;
+        top: 0;
+        backdrop-filter: blur(6px);
+      }
+
+      .history-plus {
+        color: #4ade80;
+        font-weight: 600;
+      }
+      .history-minus {
+        color: #f87171;
+        font-weight: 600;
+      }
+
+      .history-item {
+        background: linear-gradient(
+          135deg,
+          rgba(15, 23, 42, 0.7),
+          rgba(30, 41, 59, 0.9)
+        );
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 14px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        backdrop-filter: blur(10px);
+        position: relative;
+      }
+
+      .history-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        border-radius: 14px 0 0 14px;
+        background: linear-gradient(#22c55e, #4ade80);
+        opacity: 0.8;
+      }
+
+      .history-head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        opacity: 0.7;
+        margin-bottom: 8px;
+      }
+
+      .history-round {
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+
+      .history-time {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .history-line {
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .h-plus {
+        color: #4ade80;
+        font-weight: 600;
+      }
+      .h-minus {
+        color: #f87171;
+        font-weight: 600;
+      }
+
+      .h-crown {
+        color: #fbbf24;
+        font-weight: 800;
+        text-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+      }
+
+      /* Preset menu styles */
+      .preset-menu {
+        position: absolute;
+        right: 36px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: none;
+      }
+
+      .preset-btn {
+        background: #475569;
+        border: none;
+        color: #94a3b8;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        transition: all 0.2s;
+      }
+
+      .preset-btn:hover {
+        background: #64748b;
+        color: #e2e8f0;
+      }
+
+      .input-wrapper:hover .preset-menu {
+        display: block;
+      }
+
+      .preset-dropdown {
+        position: absolute;
+        bottom: 100%;
+        right: 0;
+        margin-bottom: 8px;
+        background: #1e293b;
+        border: 1px solid #475569;
+        border-radius: 8px;
+        padding: 4px;
+        min-width: 120px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        display: none;
+        z-index: 100;
+      }
+
+      .preset-dropdown.show {
+        display: block;
+        animation: slideUp 0.2s ease-out;
+      }
+
+      .preset-item {
+        padding: 8px 12px;
+        font-size: 0.875rem;
+        color: #e2e8f0;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: background 0.2s;
+        white-space: nowrap;
+      }
+
+      .preset-item:hover {
+        background: #334155;
+      }
+
+      .input-with-preset {
+        position: relative;
+      }
+
+      .input-with-preset input:not(:placeholder-shown) ~ .preset-menu {
+        display: none;
+      }
+      /* ===== RANK BADGE PRO ===== */
+
+      .rank-order-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .rank-badge {
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-weight: 700;
+        color: white;
+      }
+
+      /* màu medal */
+      .badge-1 {
+        background: #fbbf24;
+        color: #000;
+      } /* vàng */
+      .badge-2 {
+        background: #e5e7eb;
+        color: #000;
+      } /* bạc */
+      .badge-3 {
+        background: #fb923c;
+      } /* đồng */
+      .badge-4 {
+        background: #64748b;
+      } /* xám */
+
+      /* ===== RESPONSIVE ===== */
+
+      /* iPad / tablet */
+      @media (min-width: 600px) {
+        .app {
+          max-width: 680px;
+        }
+
+        .player {
+          grid-template-columns: 48px 1fr 120px 120px;
+        }
+
+        .section {
+          padding: 20px;
+        }
+
+        .header h1 {
+          font-size: 1.8rem;
+        }
+      }
+
+      /* Phone nhỏ */
+      @media (max-width: 420px) {
+        body {
+          padding: 10px;
+        }
+
+        .header {
+          padding: 16px 12px;
+        }
+
+        .header h1 {
+          font-size: 1.2rem;
+        }
+
+        .player {
+          grid-template-columns: 36px 1fr 72px 72px;
+          padding: 10px;
+          column-gap: 8px;
+        }
+
+        .player-rank {
+          width: 32px;
+          height: 32px;
+          font-size: 0.75rem;
+        }
+
+        .money-sum {
+          font-size: 0.85rem;
+        }
+
+        .money-round {
+          font-size: 0.65rem;
+          padding: 3px 8px;
+        }
+
+        .btn {
+          padding: 12px;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="header">
+        <h1>♥️♠️ Tiến Lên Miền Nam</h1>
+        <button class="settings-btn" id="settingsBtn">Nhập Dữ Liệu</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span>👥 Người chơi</span>
+          <span
+            style="
+              display: grid;
+              grid-template-columns: 110px 110px;
+              gap: 12px;
+              font-size: 0.75rem;
+              opacity: 0.7;
+              text-align: right;
+            "
+          >
+            <span>Ván</span>
+            <span>Tổng</span>
+          </span>
+        </div>
+        <div class="players">
+          <div class="player">
+            <div class="player-rank">-</div>
+            <div class="player-name" id="name1">Nhất</div>
+            <div class="player-money" id="money1">0đ | Σ0đ</div>
+          </div>
+          <div class="player">
+            <div class="player-rank">-</div>
+            <div class="player-name" id="name2">Nhì</div>
+            <div class="player-money" id="money2">0đ | Σ0đ</div>
+          </div>
+          <div class="player">
+            <div class="player-rank">-</div>
+            <div class="player-name" id="name3">Ba</div>
+            <div class="player-money" id="money3">0đ | Σ0đ</div>
+          </div>
+          <div class="player">
+            <div class="player-rank">-</div>
+            <div class="player-name" id="name4">Bét</div>
+            <div class="player-money" id="money4">0đ | Σ0đ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== XẾP HẠNG TAP-ORDER ===== -->
+      <div class="section">
+        <div class="section-title">🏆 Xếp hạng ván (bấm theo thứ tự)</div>
+
+        <div
+          id="rankButtons"
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+          "
+        >
+          <button
+            class="btn btn-secondary rank-order-btn"
+            data-idx="0"
+            id="rb0"
+          ></button>
+          <button
+            class="btn btn-secondary rank-order-btn"
+            data-idx="1"
+            id="rb1"
+          ></button>
+          <button
+            class="btn btn-secondary rank-order-btn"
+            data-idx="2"
+            id="rb2"
+          ></button>
+          <button
+            class="btn btn-secondary rank-order-btn"
+            data-idx="3"
+            id="rb3"
+          ></button>
+        </div>
+      </div>
+
+      <!-- Removed Đặc biệt section -->
+
+      <div class="action-row">
+        <button class="btn btn-secondary" id="undoBtn">↩️ Undo</button>
+        <button class="btn btn-primary" id="calcBtn">🧮 Tính tiền</button>
+        <button class="btn btn-secondary" id="resetBtn">🔄 Reset</button>
+      </div>
+      <div class="section">
+        <div class="section-title">🕘 Lịch sử ván</div>
+
+        <div id="historyList">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Số ván</th>
+                <th id="hh1"></th>
+                <th id="hh2"></th>
+                <th id="hh3"></th>
+                <th id="hh4"></th>
+                <th>Vào lúc</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="results" id="results"></div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>⚙️ Cài đặt</h2>
+          <button class="close-btn" id="closeSettingsBtn">×</button>
+        </div>
+
+        <div class="input-group">
+          <label>👥 Tên người chơi</label>
+          <div style="display: grid; gap: 8px">
+            <div class="input-wrapper">
+              <input type="text" id="set-name1" placeholder="Người chơi 1" />
+              <button class="clear-btn" onclick="clearInput('set-name1')">
+                ×
+              </button>
+            </div>
+            <div class="input-wrapper">
+              <input type="text" id="set-name2" placeholder="Người chơi 2" />
+              <button class="clear-btn" onclick="clearInput('set-name2')">
+                ×
+              </button>
+            </div>
+            <div class="input-wrapper">
+              <input type="text" id="set-name3" placeholder="Người chơi 3" />
+              <button class="clear-btn" onclick="clearInput('set-name3')">
+                ×
+              </button>
+            </div>
+            <div class="input-wrapper">
+              <input type="text" id="set-name4" placeholder="Người chơi 4" />
+              <button class="clear-btn" onclick="clearInput('set-name4')">
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="input-group">
+          <label>💰 Nhất ăn Bét</label>
+          <div class="input-wrapper input-with-preset">
+            <input type="number" id="set-nhatbet" placeholder="2000" />
+            <div class="preset-menu">
+              <button
+                class="preset-btn"
+                onclick="togglePreset('nhatbet-preset')"
+              >
+                ⋮
+              </button>
+              <div class="preset-dropdown" id="nhatbet-preset">
+                <div
+                  class="preset-item"
+                  onclick="setPreset('set-nhatbet', 1000)"
+                >
+                  1,000đ
+                </div>
+                <div
+                  class="preset-item"
+                  onclick="setPreset('set-nhatbet', 2000)"
+                >
+                  2,000đ
+                </div>
+                <div
+                  class="preset-item"
+                  onclick="setPreset('set-nhatbet', 5000)"
+                >
+                  5,000đ
+                </div>
+                <div
+                  class="preset-item"
+                  onclick="setPreset('set-nhatbet', 10000)"
+                >
+                  10,000đ
+                </div>
+              </div>
+            </div>
+            <button class="clear-btn" onclick="clearInput('set-nhatbet')">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>💰 Nhì ăn Ba</label>
+          <div class="input-wrapper input-with-preset">
+            <input type="number" id="set-nhiba" placeholder="1000" />
+            <div class="preset-menu">
+              <button class="preset-btn" onclick="togglePreset('nhiba-preset')">
+                ⋮
+              </button>
+              <div class="preset-dropdown" id="nhiba-preset">
+                <div class="preset-item" onclick="setPreset('set-nhiba', 500)">
+                  500đ
+                </div>
+                <div class="preset-item" onclick="setPreset('set-nhiba', 1000)">
+                  1,000đ
+                </div>
+                <div class="preset-item" onclick="setPreset('set-nhiba', 2000)">
+                  2,000đ
+                </div>
+                <div class="preset-item" onclick="setPreset('set-nhiba', 5000)">
+                  5,000đ
+                </div>
+              </div>
+            </div>
+            <button class="clear-btn" onclick="clearInput('set-nhiba')">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="input-group">
+          <label>🃏 Bét thối 2</label>
+          <div class="input-grid">
+            <div>
+              <label style="font-size: 0.75rem; color: #64748b">2 Đen</label>
+              <div class="input-wrapper input-with-preset">
+                <input type="number" id="set-betden" placeholder="1000" />
+                <div class="preset-menu">
+                  <button
+                    class="preset-btn"
+                    onclick="togglePreset('betden-preset')"
+                  >
+                    ⋮
+                  </button>
+                  <div class="preset-dropdown" id="betden-preset">
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-betden', 500)"
+                    >
+                      500đ
+                    </div>
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-betden', 1000)"
+                    >
+                      1,000đ
+                    </div>
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-betden', 2000)"
+                    >
+                      2,000đ
+                    </div>
+                  </div>
+                </div>
+                <button class="clear-btn" onclick="clearInput('set-betden')">
+                  ×
+                </button>
+              </div>
+            </div>
+            <div>
+              <label style="font-size: 0.75rem; color: #64748b">2 Đỏ</label>
+              <div class="input-wrapper input-with-preset">
+                <input type="number" id="set-betdo" placeholder="2000" />
+                <div class="preset-menu">
+                  <button
+                    class="preset-btn"
+                    onclick="togglePreset('betdo-preset')"
+                  >
+                    ⋮
+                  </button>
+                  <div class="preset-dropdown" id="betdo-preset">
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-betdo', 1000)"
+                    >
+                      1,000đ
+                    </div>
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-betdo', 2000)"
+                    >
+                      2,000đ
+                    </div>
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-betdo', 5000)"
+                    >
+                      5,000đ
+                    </div>
+                  </div>
+                </div>
+                <button class="clear-btn" onclick="clearInput('set-betdo')">
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>🐷 Heo bị chặt (trả/người)</label>
+          <div class="input-grid">
+            <div>
+              <label style="font-size: 0.75rem; color: #64748b">Heo Đen</label>
+              <div class="input-wrapper input-with-preset">
+                <input type="number" id="set-heoden" placeholder="1000" />
+                <div class="preset-menu">
+                  <button
+                    class="preset-btn"
+                    onclick="togglePreset('heoden-preset')"
+                  >
+                    ⋮
+                  </button>
+                  <div class="preset-dropdown" id="heoden-preset">
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-heoden', 500)"
+                    >
+                      500đ
+                    </div>
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-heoden', 1000)"
+                    >
+                      1,000đ
+                    </div>
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-heoden', 2000)"
+                    >
+                      2,000đ
+                    </div>
+                  </div>
+                </div>
+                <button class="clear-btn" onclick="clearInput('set-heoden')">
+                  ×
+                </button>
+              </div>
+            </div>
+            <div>
+              <label style="font-size: 0.75rem; color: #64748b">Heo Đỏ</label>
+              <div class="input-wrapper input-with-preset">
+                <input type="number" id="set-heodo" placeholder="2000" />
+                <div class="preset-menu">
+                  <button
+                    class="preset-btn"
+                    onclick="togglePreset('heodo-preset')"
+                  >
+                    ⋮
+                  </button>
+                  <div class="preset-dropdown" id="heodo-preset">
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-heodo', 1000)"
+                    >
+                      1,000đ
+                    </div>
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-heodo', 2000)"
+                    >
+                      2,000đ
+                    </div>
+                    <div
+                      class="preset-item"
+                      onclick="setPreset('set-heodo', 5000)"
+                    >
+                      5,000đ
+                    </div>
+                  </div>
+                </div>
+                <button class="clear-btn" onclick="clearInput('set-heodo')">
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="input-group">
+          <label>🎯 Tứ quý chặt chuỗi đôi (nhận/người)</label>
+          <div class="input-wrapper input-with-preset">
+            <input type="number" id="set-tuquy" placeholder="4000" />
+            <div class="preset-menu">
+              <button class="preset-btn" onclick="togglePreset('tuquy-preset')">
+                ⋮
+              </button>
+              <div class="preset-dropdown" id="tuquy-preset">
+                <div class="preset-item" onclick="setPreset('set-tuquy', 2000)">
+                  2,000đ
+                </div>
+                <div class="preset-item" onclick="setPreset('set-tuquy', 4000)">
+                  4,000đ
+                </div>
+                <div class="preset-item" onclick="setPreset('set-tuquy', 5000)">
+                  5,000đ
+                </div>
+                <div
+                  class="preset-item"
+                  onclick="setPreset('set-tuquy', 10000)"
+                >
+                  10,000đ
+                </div>
+              </div>
+            </div>
+            <button class="clear-btn" onclick="clearInput('set-tuquy')">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>⭐ Tới trắng (trả/người)</label>
+          <div class="input-wrapper input-with-preset">
+            <input type="number" id="set-toitrang" placeholder="4000" />
+            <div class="preset-menu">
+              <button
+                class="preset-btn"
+                onclick="togglePreset('toitrang-preset')"
+              >
+                ⋮
+              </button>
+              <div class="preset-dropdown" id="toitrang-preset">
+                <div
+                  class="preset-item"
+                  onclick="setPreset('set-toitrang', 2000)"
+                >
+                  2,000đ
+                </div>
+                <div
+                  class="preset-item"
+                  onclick="setPreset('set-toitrang', 4000)"
+                >
+                  4,000đ
+                </div>
+                <div
+                  class="preset-item"
+                  onclick="setPreset('set-toitrang', 5000)"
+                >
+                  5,000đ
+                </div>
+                <div
+                  class="preset-item"
+                  onclick="setPreset('set-toitrang', 10000)"
+                >
+                  10,000đ
+                </div>
+              </div>
+            </div>
+            <button class="clear-btn" onclick="clearInput('set-toitrang')">
+              ×
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="saveSettingsBtn">
+          💾 Lưu cài đặt
+        </button>
+        <button class="btn btn-secondary" id="resetSettingsBtn">
+          🔄 Khôi phục mặc định
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // Default settings
+      let settings = {
+        names: ["Nhất", "Nhì", "Ba", "Bét"],
+        nhatbet: 2000,
+        nhiba: 1000,
+        betden: 1000,
+        betdo: 2000,
+        heoden: 1000,
+        heodo: 2000,
+        tuquy: 4000,
+        toitrang: 4000,
+      };
+
+      // ===== PROMAX: session tracking =====
+      let sessionTotals = [0, 0, 0, 0];
+      let history = []; // [{balances:[], time:number}]
+      let lastRound = [0, 0, 0, 0];
+      let winStreak = [0, 0, 0, 0]; // chuỗi thắng liên tiếp
+      let prevTotals = [0, 0, 0, 0]; // nhớ tổng trước để animate đúng
+
+      // ===== NUMBER ANIMATE (COUNT UP/DOWN) =====
+      function animateMoney(el, from, to, duration = 500) {
+        const start = performance.now();
+        const diff = to - from;
+
+        function frame(now) {
+          const raw = Math.min((now - start) / duration, 1);
+          const p = 1 - Math.pow(1 - raw, 3);
+          const val = Math.round(from + diff * p);
+          const text = (val >= 0 ? "+" : "") + val.toLocaleString() + "đ";
+          el.textContent = text;
+          if (p < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+      // load session from localStorage (giữ dữ liệu khi refresh)
+      try {
+        const s = localStorage.getItem("tienlen-session");
+        if (s) {
+          const data = JSON.parse(s);
+          sessionTotals = data.sessionTotals || sessionTotals;
+          history = data.history || history;
+          lastRound = data.lastRound || lastRound;
+        }
+      } catch (e) {
+        console.warn("Load session fail", e);
+      }
+
+      function saveSession() {
+        localStorage.setItem(
+          "tienlen-session",
+          JSON.stringify({
+            sessionTotals,
+            history,
+            lastRound,
+          }),
+        );
+      }
+
+      function renderHistory() {
+        const body = getEl("historyBody");
+        if (!body) return;
+
+        if (history.length === 0) {
+          body.innerHTML = `<tr><td colspan="6" style="opacity:.6">Chưa có ván nào</td></tr>`;
+          return;
+        }
+
+        body.innerHTML = history
+          .map((roundObj, ri) => {
+            const round = roundObj.balances;
+            const timeStr = new Date(roundObj.time).toLocaleTimeString();
+
+            const tds = round
+              .map((p) => {
+                const v = p.amt;
+                const cls = v >= 0 ? "history-plus" : "history-minus";
+                const sign = v >= 0 ? "+" : "";
+                return `<td class="${cls}">
+                        ${sign}${v.toLocaleString()}đ
+                      </td>`;
+              })
+              .join("");
+
+            return `
+              <tr>
+                <td>${ri + 1}</td>
+                ${tds}
+                <td style="opacity:.7">${timeStr}</td>
+              </tr>
+            `;
+          })
+          .reverse()
+          .join("");
+      }
+
+      // ===== RANK PICK STATE (BƯỚC 1) =====
+      let firstPlace = null;
+      let secondPlace = null;
+      let thirdPlace = null;
+      let fourthPlace = null;
+      let rankOrder = []; // lưu thứ tự bấm
+
+      // Safe element selector
+      function getEl(id) {
+        return document.getElementById(id);
+      }
+
+      // ===== POPUP =====
+      function showPopup(msg) {
+        getEl("popupMsg").textContent = msg;
+        getEl("popup").style.display = "flex";
+      }
+      function closePopup() {
+        getEl("popup").style.display = "none";
+      }
+
+      // Clear input
+      function clearInput(id) {
+        const el = getEl(id);
+        if (el) {
+          el.value = "";
+          el.focus();
+        }
+      }
+
+      // Toggle preset dropdown
+      function togglePreset(id) {
+        event.stopPropagation();
+        const dropdown = getEl(id);
+        if (dropdown) {
+          // Close all other dropdowns
+          document.querySelectorAll(".preset-dropdown").forEach((d) => {
+            if (d.id !== id) d.classList.remove("show");
+          });
+          dropdown.classList.toggle("show");
+        }
+      }
+
+      // Set preset value
+      function setPreset(inputId, value) {
+        const el = getEl(inputId);
+        if (el) {
+          el.value = value;
+          el.focus();
+        }
+        // Close all dropdowns
+        document.querySelectorAll(".preset-dropdown").forEach((d) => {
+          d.classList.remove("show");
+        });
+      }
+
+      // Close dropdowns when clicking outside
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".preset-menu")) {
+          document.querySelectorAll(".preset-dropdown").forEach((d) => {
+            d.classList.remove("show");
+          });
+        }
+      });
+
+      // Load settings from localStorage
+      function loadSettings() {
+        try {
+          const saved = localStorage.getItem("tienlen-settings");
+          if (saved) {
+            settings = JSON.parse(saved);
+          }
+        } catch (e) {
+          console.error("Error loading settings:", e);
+        }
+        updateUI();
+      }
+
+      // Update UI with current settings
+      function updateUI() {
+        try {
+          // Update player names
+          for (let i = 0; i < 4; i++) {
+            const nameEl = getEl("name" + (i + 1));
+            if (nameEl) nameEl.textContent = settings.names[i];
+
+            const ttEl = getEl("name" + (i + 1) + "-tt");
+            if (ttEl) ttEl.textContent = settings.names[i];
+
+            const btEl = getEl("name" + (i + 1) + "-bt");
+            if (btEl) btEl.textContent = settings.names[i];
+
+            const heoOpt = getEl("heo-opt" + (i + 1));
+            if (heoOpt) heoOpt.textContent = settings.names[i] + " bị chặt heo";
+
+            const tuquyOpt = getEl("tuquy-opt" + (i + 1));
+            if (tuquyOpt)
+              tuquyOpt.textContent = settings.names[i] + " đánh tứ quý";
+          }
+
+          // update history header names
+          const hhs = ["hh1", "hh2", "hh3", "hh4"];
+          hhs.forEach((id, i) => {
+            const el = getEl(id);
+            if (el) el.textContent = settings.names[i];
+          });
+
+          // Update money badges
+          const ttBadge = getEl("tt-badge");
+          if (ttBadge)
+            ttBadge.textContent =
+              "+" + ((settings.toitrang * 3) / 1000).toFixed(0) + "K";
+          updatePlayerMoney();
+
+          // cập nhật tên trong picker
+          for (let i = 0; i < 4; i++) {
+            const b = getEl("rb" + i);
+            if (b) b.textContent = settings.names[i];
+          }
+        } catch (e) {
+          console.error("Error updating UI:", e);
+        }
+      }
+
+      function updatePlayerMoney() {
+        const totals = [];
+
+        for (let i = 0; i < 4; i++) {
+          const el = getEl("money" + (i + 1));
+          if (!el) continue;
+          const nameEl = getEl("name" + (i + 1));
+          if (nameEl) {
+            const base = settings.names[i].trim();
+
+            // viết hoa chữ cái đầu cho đẹp
+            const pretty =
+              base.charAt(0).toUpperCase() + base.slice(1).toLowerCase();
+
+            let fireHtml = "";
+            if (winStreak[i] > 0) {
+              const n = winStreak[i];
+              fireHtml = `<span class="streak-badge">🔥${n}</span>`;
+            }
+
+            nameEl.innerHTML = pretty + fireHtml;
+          }
+          const r = lastRound[i];
+          const t = sessionTotals[i];
+
+          totals.push(t);
+
+          const rText = (r >= 0 ? "+" : "") + r.toLocaleString() + "đ";
+          const tText = (t >= 0 ? "+" : "") + t.toLocaleString() + "đ";
+
+          const roundClass =
+            r > 0 ? "money-plus win" : r < 0 ? "money-minus lose" : "";
+
+          const sumClass = t >= 0 ? "money-plus" : "money-minus";
+
+          const prev = prevTotals[i] || 0;
+
+          el.innerHTML =
+            `<div class="money-round ${roundClass}" data-tip="Ván này">[ ${rText}]</div>` +
+            `<div class="money-sum ${sumClass}" style="margin-left:10px"></div>`;
+
+          const sumEl = el.querySelector(".money-sum");
+
+          animateMoney(sumEl, prev, t);
+
+          prevTotals[i] = t;
+        }
+
+        // ===== auto sort by total (highest on top) =====
+        const container = document.querySelector(".players");
+        const players = Array.from(container.children);
+        const firstRects = players.map((p) => p.getBoundingClientRect());
+
+        const getIdx = (playerEl) => {
+          const moneyEl = playerEl.querySelector('[id^="money"]');
+          if (!moneyEl) return 0;
+          return parseInt(moneyEl.id.replace("money", "")) - 1;
+        };
+
+        players
+          .sort((a, b) => {
+            const ai = getIdx(a);
+            const bi = getIdx(b);
+            return sessionTotals[bi] - sessionTotals[ai];
+          })
+          .forEach((p) => container.appendChild(p));
+
+        // FLIP animation
+        Array.from(container.children).forEach((p, i) => {
+          const last = p.getBoundingClientRect();
+          const dx = firstRects[i].left - last.left;
+          const dy = firstRects[i].top - last.top;
+
+          if (dx || dy) {
+            p.style.transform = `translate(${dx}px, ${dy}px)`;
+            requestAnimationFrame(() => {
+              p.style.transform = "";
+            });
+          }
+        });
+
+        // ===== update visual ranks after sort =====
+        const rankTexts = ["1st", "2nd", "3rd", "4th"];
+        const rankClasses = ["rank-1", "rank-2", "rank-3", "rank-4"];
+
+        Array.from(container.children).forEach((p, i) => {
+          const rEl = p.querySelector(".player-rank");
+          if (!rEl) return;
+
+          rEl.textContent = rankTexts[i];
+
+          // reset classes
+          rEl.classList.remove("rank-1", "rank-2", "rank-3", "rank-4");
+          rEl.classList.add(rankClasses[i]);
+        });
+
+        // ===== highlight leader / loser (FIXED) =====
+        const max = Math.max(...sessionTotals);
+        const min = Math.min(...sessionTotals);
+
+        Array.from(container.children).forEach((p) => {
+          p.classList.remove("leader", "loser");
+
+          const moneyEl = p.querySelector('[id^="money"]');
+          if (!moneyEl) return;
+
+          const idx = parseInt(moneyEl.id.replace("money", "")) - 1;
+          const val = sessionTotals[idx];
+
+          if (val === max && max !== min) p.classList.add("leader");
+          if (val === min && max !== min) p.classList.add("loser");
+        });
+      }
+
+      // Open settings modal
+      function openSettings() {
+        try {
+          getEl("set-name1").value = settings.names[0];
+          getEl("set-name2").value = settings.names[1];
+          getEl("set-name3").value = settings.names[2];
+          getEl("set-name4").value = settings.names[3];
+          getEl("set-nhatbet").value = settings.nhatbet;
+          getEl("set-nhiba").value = settings.nhiba;
+          getEl("set-betden").value = settings.betden;
+          getEl("set-betdo").value = settings.betdo;
+          getEl("set-heoden").value = settings.heoden;
+          getEl("set-heodo").value = settings.heodo;
+          getEl("set-tuquy").value = settings.tuquy;
+          getEl("set-toitrang").value = settings.toitrang;
+
+          getEl("settingsModal").classList.add("show");
+        } catch (e) {
+          console.error("Error opening settings:", e);
+        }
+      }
+
+      // Close settings modal
+      function closeSettings() {
+        getEl("settingsModal").classList.remove("show");
+      }
+
+      // Save settings
+      function saveSettings() {
+        try {
+          settings.names = [
+            getEl("set-name1").value || "Nhất",
+            getEl("set-name2").value || "Nhì",
+            getEl("set-name3").value || "Ba",
+            getEl("set-name4").value || "Bét",
+          ];
+          settings.nhatbet = parseInt(getEl("set-nhatbet").value) || 2000;
+          settings.nhiba = parseInt(getEl("set-nhiba").value) || 1000;
+          settings.betden = parseInt(getEl("set-betden").value) || 1000;
+          settings.betdo = parseInt(getEl("set-betdo").value) || 2000;
+          settings.heoden = parseInt(getEl("set-heoden").value) || 1000;
+          settings.heodo = parseInt(getEl("set-heodo").value) || 2000;
+          settings.tuquy = parseInt(getEl("set-tuquy").value) || 4000;
+          settings.toitrang = parseInt(getEl("set-toitrang").value) || 4000;
+
+          localStorage.setItem("tienlen-settings", JSON.stringify(settings));
+          updateUI();
+          closeSettings();
+        } catch (e) {
+          console.error("Error saving settings:", e);
+          showPopup("Có lỗi khi lưu cài đặt!");
+        }
+      }
+
+      // Reset settings to default
+      function resetSettings() {
+        if (confirm("Bạn có chắc muốn khôi phục cài đặt mặc định?")) {
+          settings = {
+            names: ["Nhất", "Nhì", "Ba", "Bét"],
+            nhatbet: 2000,
+            nhiba: 1000,
+            betden: 1000,
+            betdo: 2000,
+            heoden: 1000,
+            heodo: 2000,
+            tuquy: 4000,
+            toitrang: 4000,
+          };
+          localStorage.setItem("tienlen-settings", JSON.stringify(settings));
+          updateUI();
+          openSettings();
+        }
+      }
+
+      // Calculate results
+      // ===== MONEY ENGINE (LEDGER-BASED) =====
+
+      function createLedger(names) {
+        return {
+          names,
+          balances: names.map((n) => ({ name: n, amt: 0, det: [] })),
+        };
+      }
+
+      function transfer(ledger, fromIdx, toIdx, amount, reason) {
+        if (amount === 0) return;
+        ledger.balances[fromIdx].amt -= amount;
+        ledger.balances[toIdx].amt += amount;
+
+        ledger.balances[fromIdx].det.push([reason + " (trả)", -amount]);
+        ledger.balances[toIdx].det.push([reason + " (nhận)", amount]);
+      }
+
+      function settleRanking(ledger) {
+        // cần chọn ít nhất 3 người theo thứ tự
+        if (rankOrder.length < 3) {
+          showPopup("Chưa chọn đủ Nhất/Nhì/Ba!");
+          throw new Error("Missing ranking");
+        }
+
+        const first = rankOrder[0];
+        const second = rankOrder[1];
+        const third = rankOrder[2];
+
+        // bét = người còn lại (hoặc người thứ 4 nếu đã chọn)
+        let fourth;
+        if (rankOrder.length >= 4) {
+          fourth = rankOrder[3];
+        } else {
+          const all = [0, 1, 2, 3];
+          fourth = all.find((i) => i !== first && i !== second && i !== third);
+        }
+
+        // Nhất ăn Bét
+        transfer(ledger, fourth, first, settings.nhatbet, "Nhất ăn Bét");
+
+        // Nhì ăn Ba
+        transfer(ledger, third, second, settings.nhiba, "Nhì ăn Ba");
+      }
+
+      // Kiểm tra cân bằng tiền (tổng phải = 0)
+      function validateLedger(ledger) {
+        const sum = ledger.balances.reduce((s, p) => s + p.amt, 0);
+        if (sum !== 0) {
+          console.warn("⚠️ Ledger lệch tiền:", sum);
+        }
+      }
+
+      function calc() {
+        try {
+          const ledger = createLedger(settings.names);
+          // Only settle ranking (no special rules)
+          settleRanking(ledger);
+          // kiểm tra cân bằng
+          validateLedger(ledger);
+          // PROMAX: lưu lịch sử & cộng dồn buổi
+          history.push({
+            balances: JSON.parse(JSON.stringify(ledger.balances)),
+            time: Date.now(),
+          });
+          // giữ tối đa 50 ván để có thể scroll lịch sử
+          if (history.length > 50) history.shift();
+          renderHistory();
+          ledger.balances.forEach((p, i) => {
+            sessionTotals[i] += p.amt;
+          });
+
+          // lưu tiền ván
+          ledger.balances.forEach((p, i) => {
+            lastRound[i] = p.amt;
+          });
+
+          // ===== CHUỖI THẮNG THEO NGƯỜI NHẤT VÁN 🔥 =====
+          const roundWinner = rankOrder[0]; // người về Nhất
+
+          for (let i = 0; i < 4; i++) {
+            if (i === roundWinner) {
+              winStreak[i]++; // nối chuỗi
+            } else {
+              winStreak[i] = 0; // gãy chuỗi
+            }
+          }
+          updatePlayerMoney();
+          saveSession();
+          display(ledger.balances);
+          // reset xếp hạng ván sau khi tính
+          rankOrder = [];
+          document.querySelectorAll(".rank-order-btn").forEach((b, i) => {
+            b.innerHTML = settings.names[i];
+          });
+        } catch (e) {
+          console.error("Engine error:", e);
+          showPopup("Lỗi tính tiền! Hãy chọn đủ thứ hạng.");
+        }
+      }
+
+      // Display results
+      function display(r) {
+        // Đã hiển thị tiền ngay trên danh sách người chơi,
+        // không cần khung kết quả riêng nữa
+        const container = getEl("results");
+        if (container) {
+          container.classList.remove("show");
+          container.innerHTML = "";
+        }
+      }
+
+      // Toggle details
+      function toggleDetails(id, btn) {
+        try {
+          const el = getEl(id);
+          if (el) {
+            el.classList.toggle("show");
+            btn.textContent = el.classList.contains("show")
+              ? "▲ Ẩn"
+              : "▼ Chi tiết";
+          }
+        } catch (e) {
+          console.error("Error toggling details:", e);
+        }
+      }
+
+      // Reset form
+      function reset() {
+        try {
+          getEl("results").classList.remove("show");
+          // reset promax session
+          sessionTotals = [0, 0, 0, 0];
+          history = [];
+          renderHistory();
+          lastRound = [0, 0, 0, 0];
+          winStreak = [0, 0, 0, 0]; // reset chuỗi thắng
+          prevTotals = [0, 0, 0, 0]; // reset animate mốc cũ
+          updatePlayerMoney();
+          saveSession();
+          // reset ranking
+          firstPlace = null;
+          secondPlace = null;
+          thirdPlace = null;
+          fourthPlace = null;
+          // TAP-ORDER ranking reset
+          rankOrder = [];
+          document.querySelectorAll(".rank-order-btn").forEach((b, i) => {
+            b.innerHTML = settings.names[i];
+          });
+        } catch (e) {
+          console.error("Error resetting:", e);
+        }
+      }
+
+      // ===== UNDO = HOÀN TÁC VÁN TRƯỚC (HOÀN TIỀN) =====
+      function undo() {
+        if (history.length === 0) {
+          showPopup("Không có ván trước để undo!");
+          return;
+        }
+
+        // lấy ván cuối
+        const last = history.pop(); // {balances:[], time}
+        renderHistory();
+
+        if (!last || !last.balances) return;
+
+        // hoàn tiền lại theo balances đã lưu
+        last.balances.forEach((p, i) => {
+          sessionTotals[i] -= p.amt;
+        });
+
+        // reset hiển thị tiền ván
+        lastRound = [0, 0, 0, 0];
+        // ===== rebuild lại chuỗi thắng từ history còn lại =====
+        winStreak = [0, 0, 0, 0];
+
+        // duyệt lại từng ván trong history để tính lại streak
+        history.forEach((h) => {
+          if (!h || !h.balances) return;
+
+          // tìm người thắng ván đó (amt lớn nhất)
+          let max = -Infinity;
+          let winner = -1;
+
+          h.balances.forEach((p, i) => {
+            if (p.amt > max) {
+              max = p.amt;
+              winner = i;
+            }
+          });
+
+          // cập nhật streak
+          for (let i = 0; i < 4; i++) {
+            if (i === winner) {
+              winStreak[i]++;
+            } else {
+              winStreak[i] = 0;
+            }
+          }
+        });
+
+        updatePlayerMoney();
+        saveSession();
+      }
+
+      // Event listeners
+      document.addEventListener("DOMContentLoaded", function () {
+        try {
+          // ===== RANK ORDER TAP =====
+
+          function renderRankButtons() {
+            // reset text
+            document.querySelectorAll(".rank-order-btn").forEach((b, i) => {
+              b.innerHTML = settings.names[i];
+            });
+
+            // vẽ badge theo thứ tự hiện tại
+            rankOrder.forEach((playerIdx, orderIdx) => {
+              const btn = document.querySelector(
+                `.rank-order-btn[data-idx="${playerIdx}"]`,
+              );
+              if (!btn) return;
+
+              const pos = orderIdx + 1;
+
+              const suffix =
+                pos === 1
+                  ? "1st"
+                  : pos === 2
+                    ? "2nd"
+                    : pos === 3
+                      ? "3rd"
+                      : "4th";
+
+              btn.innerHTML =
+                settings.names[playerIdx] +
+                `<span class="rank-badge badge-${pos}">${suffix}</span>`;
+            });
+          }
+
+          renderHistory();
+
+          document.querySelectorAll(".rank-order-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const idx = parseInt(btn.dataset.idx);
+
+              const existingPos = rankOrder.indexOf(idx);
+
+              if (existingPos !== -1) {
+                // TAP LẠI → bỏ hạng cũ
+                rankOrder.splice(existingPos, 1);
+              } else {
+                // thêm hạng mới (tối đa 4)
+                if (rankOrder.length >= 4) return;
+                rankOrder.push(idx);
+              }
+
+              renderRankButtons();
+            });
+          });
+
+          // Settings button
+          const settingsBtn = getEl("settingsBtn");
+          if (settingsBtn) {
+            settingsBtn.addEventListener("click", openSettings);
+          }
+
+          // Close settings button
+          const closeSettingsBtn = getEl("closeSettingsBtn");
+          if (closeSettingsBtn) {
+            closeSettingsBtn.addEventListener("click", closeSettings);
+          }
+
+          // Save settings button
+          const saveSettingsBtn = getEl("saveSettingsBtn");
+          if (saveSettingsBtn) {
+            saveSettingsBtn.addEventListener("click", saveSettings);
+          }
+
+          // Reset settings button
+          const resetSettingsBtn = getEl("resetSettingsBtn");
+          if (resetSettingsBtn) {
+            resetSettingsBtn.addEventListener("click", resetSettings);
+          }
+
+          // Calculate button
+          const calcBtn = getEl("calcBtn");
+          if (calcBtn) {
+            calcBtn.addEventListener("click", calc);
+          }
+
+          // Reset button
+          const resetBtn = getEl("resetBtn");
+          if (resetBtn) {
+            resetBtn.addEventListener("click", reset);
+          }
+
+          // Toggle bét thối sub-select
+          const betthoiEl = getEl("betthoi");
+          if (betthoiEl) {
+            betthoiEl.addEventListener("change", function () {
+              const subEl = getEl("betthoi-sub");
+              if (subEl) {
+                subEl.classList.toggle("show", this.checked);
+              }
+            });
+          }
+
+          // Undo button
+          const undoBtn = getEl("undoBtn");
+          if (undoBtn) {
+            undoBtn.addEventListener("click", undo);
+          }
+
+          // Load settings
+          loadSettings();
+        } catch (e) {
+          console.error("Error initializing:", e);
+        }
+      });
+    </script>
+    <!-- ===== CUSTOM POPUP ===== -->
+    <div
+      id="popup"
+      style="
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      "
+    >
+      <div
+        style="
+          background: #1e293b;
+          padding: 20px;
+          border-radius: 12px;
+          max-width: 300px;
+          width: 90%;
+          text-align: center;
+          border: 1px solid #334155;
+        "
+      >
+        <div id="popupMsg" style="margin-bottom: 16px; font-weight: 600"></div>
+        <button onclick="closePopup()" class="btn btn-primary">OK</button>
+      </div>
+    </div>
+  </body>
+</html>
